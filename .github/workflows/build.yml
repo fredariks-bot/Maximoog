@@ -38,14 +38,20 @@ jobs:
       - name: Configure CMake (Universal arm64 + x86_64)
         run: cmake -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
 
-      - name: Build VST3 Release
-        run: cmake --build build --config Release --target ModelD3Synth_VST3
+      - name: Build VST3 + Standalone Release
+        run: cmake --build build --config Release --target ModelD3Synth_VST3 ModelD3Synth_Standalone
 
       - name: Package VST3 zip
         run: |
           VST3_BUNDLE=$(find build/ModelD3Synth_artefacts -name '*.vst3' -type d | head -n 1)
           cd "$(dirname "$VST3_BUNDLE")"
           zip -r -y "$GITHUB_WORKSPACE/build/Model-D-3-Synth-macOS-VST3.zip" "$(basename "$VST3_BUNDLE")"
+
+      - name: Package Standalone app zip
+        run: |
+          APP_BUNDLE=$(find build/ModelD3Synth_artefacts -name '*.app' -type d | head -n 1)
+          cd "$(dirname "$APP_BUNDLE")"
+          zip -r -y "$GITHUB_WORKSPACE/build/Model-D-3-Synth-macOS-Standalone.zip" "$(basename "$APP_BUNDLE")"
 
       - name: Upload VST3 Artifact
         uses: actions/upload-artifact@v4
@@ -59,4 +65,18 @@ jobs:
         with:
           name: Model-D-3-Synth-macOS-VST3-zip
           path: build/Model-D-3-Synth-macOS-VST3.zip
+          if-no-files-found: error
+
+      - name: Upload Standalone Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Model-D-3-Synth-macOS-Standalone
+          path: build/ModelD3Synth_artefacts/**/*.app
+          if-no-files-found: error
+
+      - name: Upload Standalone zip Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Model-D-3-Synth-macOS-Standalone-zip
+          path: build/Model-D-3-Synth-macOS-Standalone.zip
           if-no-files-found: error
